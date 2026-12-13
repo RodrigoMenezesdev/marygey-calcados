@@ -1,0 +1,6 @@
+{
+  "name": "Mary Calçados",
+  "description": "Loja virtual e vitrine interativa da Mary Calçados, especializada em rasteirinhas e papetes femininas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
