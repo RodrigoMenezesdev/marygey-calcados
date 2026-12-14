@@ -39,6 +39,9 @@ import {
    ========================================================================== */
 
 export default function App() {
+  const [isAdmin] = useState<boolean>(
+    () => new URLSearchParams(window.location.search).get('admin') === '1'
+  );
   const [items, setItems] = useState<SandalItem[]>([]);
   const [isLoadingDb, setIsLoadingDb] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -569,7 +572,7 @@ export default function App() {
 
   return (
     <div id="topo" className="min-h-screen bg-[#faf8f5] text-[#2c2623]">
-      <Header onNewModelClick={handleNewModelClick} />
+      <Header isAdmin={isAdmin} onNewModelClick={handleNewModelClick} />
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {isLoadingDb ? (
@@ -578,11 +581,13 @@ export default function App() {
           </section>
         ) : (
           <>
-            {/* Seção 1: Carrossel Principal + Cadastro "+ Adicionar Novo Modelo" + Edição */}
+            {/* Seção 1: Carrossel Principal + Destaque Comercial (ou Painel Admin com ?admin=1) */}
             <CarouselStudio
               items={items}
+              isAdmin={isAdmin}
               activeIndex={activeIndex}
               onSelectIndex={setActiveIndex}
+              onQuickView={setQuickViewItem}
               panelMode={panelMode}
               onChangePanelMode={setPanelMode}
               onCreateModel={handleCreateModel}
@@ -597,9 +602,10 @@ export default function App() {
               editNameInputRef={editNameInputRef}
             />
 
-            {/* Seção 2: Vitrine Sincronizada + Filtros + Backup (JSON) */}
+            {/* Seção 2: Vitrine da Coleção + Filtros (e Backup JSON apenas com ?admin=1) */}
             <CatalogGrid
               items={items}
+              isAdmin={isAdmin}
               activeFilter={activeFilter}
               onChangeFilter={setActiveFilter}
               searchQuery={searchQuery}
@@ -655,12 +661,12 @@ export default function App() {
                 </a>
                 .
               </p>
-              <p>
-                Todo o catálogo desta página funciona conectado ao IndexedDB do seu navegador: ao
-                adicionar fotos, trocar imagens ou ajustar valores e numerações, tudo permanece
-                salvo automaticamente neste aparelho e pode ser transferido entre computador e
-                celular com um clique pelo Backup JSON.
-              </p>
+              {isAdmin && (
+                <p>
+                  Modo administração (?admin=1): todas as alterações ficam salvas automaticamente no
+                  banco local deste aparelho e podem ser exportadas pelo Backup JSON acima.
+                </p>
+              )}
               <p className="border-t border-[#e2d8cb] pt-3.5 text-xs font-medium text-[#2c2623] sm:text-sm">
                 Formas de pagamento aceitas:{' '}
                 <span className="font-normal text-[#6b5f57]">
@@ -703,20 +709,23 @@ export default function App() {
               ·
             </span>
             <a href="#carrossel" className="hover:text-[#2c2623] hover:underline">
-              Carrossel
+              Destaques
             </a>
             <a href="#vitrine" className="hover:text-[#2c2623] hover:underline">
-              Vitrine
+              Coleção
             </a>
-            <a href="#backup" className="hover:text-[#2c2623] hover:underline">
-              Backup
-            </a>
+            {isAdmin && (
+              <a href="#backup" className="hover:text-[#2c2623] hover:underline">
+                Backup
+              </a>
+            )}
           </div>
         </div>
       </footer>
 
       <QuickViewModal
         item={quickViewItem}
+        isAdmin={isAdmin}
         onClose={() => setQuickViewItem(null)}
         onEditInCarousel={handleEditInCarousel}
         onRemoveItem={handleRemoveItem}
