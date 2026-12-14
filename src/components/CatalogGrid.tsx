@@ -6,6 +6,7 @@ import { SandalImage } from './SandalImage';
 
 interface CatalogGridProps {
   items: SandalItem[];
+  isAdmin: boolean;
   activeFilter: CategoryFilter;
   onChangeFilter: (filter: CategoryFilter) => void;
   searchQuery: string;
@@ -21,11 +22,12 @@ interface CatalogGridProps {
 }
 
 /**
- * Vitrine sincronizada em tempo real com o carrossel e com o IndexedDB,
- * oferecendo filtros por categoria, busca e Backup (Exportar / Importar JSON).
+ * Vitrine da coleção Marygey Calçados com filtros por categoria e busca.
+ * Os botões de edição e a seção de Backup (JSON) aparecem apenas no modo ?admin=1.
  */
 export function CatalogGrid({
   items,
+  isAdmin,
   activeFilter,
   onChangeFilter,
   searchQuery,
@@ -88,10 +90,10 @@ export function CatalogGrid({
       <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="font-display text-2xl font-semibold tracking-tight text-[#2c2623] sm:text-3xl">
-            Vitrine da coleção
+            Nossa Coleção
           </h2>
           <p className="mt-1.5 text-sm text-[#6b5f57]">
-            Sincronizada em tempo real com o carrossel. Clique em qualquer modelo para ampliar.
+            Clique em qualquer modelo para escolher cor, numeração e fazer seu pedido pelo WhatsApp.
           </p>
         </div>
 
@@ -99,7 +101,7 @@ export function CatalogGrid({
           {/* Filtro segmentado: Todos / Rasteirinhas / Papetes */}
           <div
             role="tablist"
-            aria-label="Filtrar vitrine por categoria"
+            aria-label="Filtrar coleção por categoria"
             className="inline-flex items-center gap-1 rounded-lg bg-[#f2ece4] p-1"
           >
             {filterTabs.map((tab) => {
@@ -134,8 +136,8 @@ export function CatalogGrid({
               type="search"
               value={searchQuery}
               onChange={(e) => onChangeSearch(e.target.value)}
-              placeholder="Buscar nome, cor ou nº..."
-              aria-label="Buscar modelo, cor ou numeração na vitrine"
+              placeholder="Buscar modelo, cor ou nº..."
+              aria-label="Buscar modelo, cor ou numeração na coleção"
               className="min-h-[42px] w-full rounded-lg border border-[#d9cdbf] bg-white pr-3.5 pl-9 text-sm text-[#2c2623] placeholder:text-[#9c8e82] focus:border-[#a66a3e] focus:outline-none focus:ring-2 focus:ring-[#a66a3e]/20 sm:w-56"
             />
           </div>
@@ -155,7 +157,7 @@ export function CatalogGrid({
                 type="button"
                 onClick={() => onQuickView(item)}
                 className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-[#f2ece4] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a66a3e]"
-                aria-label={`Ampliar foto e detalhes de ${item.name || 'modelo sem nome'}`}
+                aria-label={`Ver detalhes de ${item.name || 'modelo Marygey Calçados'}`}
               >
                 <SandalImage
                   src={item.imageUrl}
@@ -179,7 +181,7 @@ export function CatalogGrid({
                 </div>
 
                 <h3 className="mt-1.5 line-clamp-1 text-base font-semibold text-[#2c2623]">
-                  {item.name.trim() || 'Modelo sem nome'}
+                  {item.name.trim() || 'Modelo exclusivo'}
                 </h3>
 
                 {item.sizes && (
@@ -189,7 +191,7 @@ export function CatalogGrid({
                 )}
 
                 <p className="mt-1.5 line-clamp-2 flex-1 text-sm leading-relaxed text-[#6b5f57]">
-                  {item.notes.trim() || 'Sem descrição cadastrada para este modelo.'}
+                  {item.notes.trim() || 'Conforto anatômico e acabamento leve para o dia a dia.'}
                 </p>
 
                 <div className="mt-4 space-y-3 border-t border-[#f0e8de] pt-3.5">
@@ -199,20 +201,22 @@ export function CatalogGrid({
                     </span>
 
                     <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => onEditInCarousel(item.id)}
-                        className="cursor-pointer text-xs font-medium text-[#6b5f57] transition-colors hover:text-[#2c2623] hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
-                      >
-                        Editar
-                      </button>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => onEditInCarousel(item.id)}
+                          className="cursor-pointer text-xs font-medium text-[#6b5f57] transition-colors hover:text-[#2c2623] hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
+                        >
+                          Editar
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => onQuickView(item)}
                         className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#a66a3e] transition-colors hover:text-[#8c5630] hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
                       >
                         <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Ampliar</span>
+                        <span>Ver detalhes</span>
                       </button>
                     </div>
                   </div>
@@ -234,11 +238,13 @@ export function CatalogGrid({
       ) : (
         <div className="rounded-xl border border-[#e2d8cb] bg-[#f2ece4]/50 px-6 py-12 text-center">
           <p className="font-display text-xl font-medium text-[#2c2623]">
-            Nenhum modelo encontrado nesta visualização
+            Nenhum modelo encontrado nesta seleção
           </p>
           <p className="mt-1.5 text-sm text-[#6b5f57]">
             {items.length === 0
-              ? 'Adicione seus modelos no carrossel acima ou restaure os exemplos iniciais.'
+              ? isAdmin
+                ? 'Adicione seus modelos no painel acima ou restaure os exemplos iniciais.'
+                : 'Em breve novos modelos estarão disponíveis nesta coleção.'
               : 'Altere o filtro de categoria ou limpe a busca para visualizar todos os modelos.'}
           </p>
           {items.length > 0 ? (
@@ -253,113 +259,117 @@ export function CatalogGrid({
               Mostrar todos os modelos
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={() => void onRestoreExamples()}
-              className="mt-4 inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg bg-[#a66a3e] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#8c5630] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Restaurar exemplos iniciais</span>
-            </button>
+            isAdmin && (
+              <button
+                type="button"
+                onClick={() => void onRestoreExamples()}
+                className="mt-4 inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg bg-[#a66a3e] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#8c5630] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Restaurar exemplos iniciais</span>
+              </button>
+            )
           )}
         </div>
       )}
 
-      {/* Seção de Backup JSON e gerenciamento do banco local */}
-      <div
-        id="backup"
-        className="mt-12 rounded-xl border border-[#e2d8cb] bg-[#f2ece4]/70 p-6 sm:p-7"
-      >
-        <input
-          ref={importInputRef}
-          type="file"
-          accept="application/json,.json"
-          onChange={handleImportChange}
-          className="sr-only"
-          aria-label="Importar arquivo de backup JSON"
-        />
+      {/* Seção de Backup JSON e gerenciamento — visível apenas com ?admin=1 */}
+      {isAdmin && (
+        <div
+          id="backup"
+          className="mt-12 rounded-xl border border-[#e2d8cb] bg-[#f2ece4]/70 p-6 sm:p-7"
+        >
+          <input
+            ref={importInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleImportChange}
+            className="sr-only"
+            aria-label="Importar arquivo de backup JSON"
+          />
 
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-xl">
-            <h3 className="font-display text-xl font-semibold text-[#2c2623]">
-              Backup e transferência entre dispositivos
-            </h3>
-            <p className="mt-1 text-sm leading-relaxed text-[#6b5f57]">
-              Seus modelos e fotos já ficam salvos permanentemente no IndexedDB deste navegador.
-              Exporte um arquivo de backup para levar seu catálogo do computador para o celular
-              ou guardar uma cópia de segurança.
-            </p>
-            {backupMessage && (
-              <p className="mt-2 text-xs font-medium text-[#8c5630]" role="status">
-                {backupMessage}
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <h3 className="font-display text-xl font-semibold text-[#2c2623]">
+                Backup e transferência entre dispositivos
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-[#6b5f57]">
+                Seus modelos e fotos já ficam salvos no banco local deste navegador. Exporte um
+                arquivo de backup para transferir o catálogo entre computador e celular ou guardar
+                uma cópia de segurança.
               </p>
-            )}
-          </div>
+              {backupMessage && (
+                <p className="mt-2 text-xs font-medium text-[#8c5630]" role="status">
+                  {backupMessage}
+                </p>
+              )}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => void onExportBackup()}
-              disabled={items.length === 0 || isExportingBackup}
-              className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-[#2c2623] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#433a35] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>{isExportingBackup ? 'Gerando backup...' : 'Exportar Backup (JSON)'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => importInputRef.current?.click()}
-              className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#d6c8b6] bg-white px-4 py-2 text-xs font-medium text-[#2c2623] transition-colors hover:bg-[#faf8f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
-            >
-              <Upload className="h-4 w-4" aria-hidden="true" />
-              <span>Importar Backup</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void onRestoreExamples()}
-              className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#d6c8b6] bg-white px-4 py-2 text-xs font-medium text-[#2c2623] transition-colors hover:bg-[#faf8f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>Restaurar exemplos</span>
-            </button>
-
-            {!confirmingClear ? (
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                disabled={items.length === 0}
-                onClick={() => setConfirmingClear(true)}
-                className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#e5c9bf] bg-[#fdf6f3] px-4 py-2 text-xs font-medium text-[#8a3a1e] transition-colors hover:bg-[#f9e8e2] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a3a1e]"
+                onClick={() => void onExportBackup()}
+                disabled={items.length === 0 || isExportingBackup}
+                className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-[#2c2623] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#433a35] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
               >
-                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                <span>Limpar catálogo</span>
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>{isExportingBackup ? 'Gerando backup...' : 'Exportar Backup (JSON)'}</span>
               </button>
-            ) : (
-              <div className="flex items-center gap-2 rounded-lg border border-[#d8a48f] bg-[#fdf3ef] px-2.5 py-1">
-                <span className="text-xs font-medium text-[#8a3a1e]">Apagar tudo?</span>
+
+              <button
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#d6c8b6] bg-white px-4 py-2 text-xs font-medium text-[#2c2623] transition-colors hover:bg-[#faf8f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                <span>Importar Backup</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void onRestoreExamples()}
+                className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#d6c8b6] bg-white px-4 py-2 text-xs font-medium text-[#2c2623] transition-colors hover:bg-[#faf8f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Restaurar exemplos</span>
+              </button>
+
+              {!confirmingClear ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    void onClearAll();
-                    setConfirmingClear(false);
-                  }}
-                  className="min-h-[32px] cursor-pointer rounded-md bg-[#8a3a1e] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#702d15]"
+                  disabled={items.length === 0}
+                  onClick={() => setConfirmingClear(true)}
+                  className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#e5c9bf] bg-[#fdf6f3] px-4 py-2 text-xs font-medium text-[#8a3a1e] transition-colors hover:bg-[#f9e8e2] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a3a1e]"
                 >
-                  Sim
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  <span>Limpar catálogo</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmingClear(false)}
-                  className="min-h-[32px] cursor-pointer rounded-md bg-white px-2.5 py-1 text-xs font-medium text-[#2c2623] hover:bg-[#f2ece4]"
-                >
-                  Cancelar
-                </button>
-              </div>
-            )}
+              ) : (
+                <div className="flex items-center gap-2 rounded-lg border border-[#d8a48f] bg-[#fdf3ef] px-2.5 py-1">
+                  <span className="text-xs font-medium text-[#8a3a1e]">Apagar tudo?</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void onClearAll();
+                      setConfirmingClear(false);
+                    }}
+                    className="min-h-[32px] cursor-pointer rounded-md bg-[#8a3a1e] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#702d15]"
+                  >
+                    Sim
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingClear(false)}
+                    className="min-h-[32px] cursor-pointer rounded-md bg-white px-2.5 py-1 text-xs font-medium text-[#2c2623] hover:bg-[#f2ece4]"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

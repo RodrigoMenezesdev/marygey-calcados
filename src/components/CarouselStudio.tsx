@@ -2,7 +2,9 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Eye,
   ImagePlus,
+  MessageCircle,
   PencilLine,
   Plus,
   RefreshCw,
@@ -22,6 +24,7 @@ import {
 } from 'react';
 import {
   AVAILABLE_SIZES_LIST,
+  buildWhatsAppOrderUrl,
   formatPriceBRL,
   isValidImageFile,
   optimizeImageFileToBlob,
@@ -43,8 +46,10 @@ export interface NewSandalPayload {
 
 interface CarouselStudioProps {
   items: SandalItem[];
+  isAdmin: boolean;
   activeIndex: number;
   onSelectIndex: (index: number) => void;
+  onQuickView: (item: SandalItem) => void;
   panelMode: StudioPanelMode;
   onChangePanelMode: (mode: StudioPanelMode) => void;
   onCreateModel: (payload: NewSandalPayload) => Promise<void>;
@@ -78,8 +83,10 @@ function toggleSizeInString(currentSizes: string, size: string): string {
  */
 export function CarouselStudio({
   items,
+  isAdmin,
   activeIndex,
   onSelectIndex,
+  onQuickView,
   panelMode,
   onChangePanelMode,
   onCreateModel,
@@ -368,7 +375,7 @@ export function CarouselStudio({
       <div className="mb-8 flex flex-col gap-4 border-b border-[#e2d8cb] pb-7 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className="text-sm font-medium text-[#a66a3e]">
-            Rasteirinhas e papetes femininas · Catálogo salvo no navegador
+            Coleção Feminina · Rasteirinhas e Papetes
           </p>
           <h1
             className="font-display mt-1.5 text-[clamp(2.15rem,4vw,3.35rem)] leading-[1.12] font-semibold tracking-tight text-[#2c2623]"
@@ -377,21 +384,22 @@ export function CarouselStudio({
             Marygey Calçados
           </h1>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-[#6b5f57]">
-            Cadastre novos modelos, troque fotos e edite preços, cores e numerações. Todas as
-            imagens e alterações ficam salvas automaticamente no IndexedDB deste dispositivo.
+            {isAdmin
+              ? 'Modo administração ativo: cadastre novos modelos, troque fotos e edite preços, cores e numerações da vitrine.'
+              : 'Rasteirinhas delicadas e papetes anatômicas desenvolvidas para unir leveza, acabamento artesanal e conforto o dia todo.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-sm text-[#6b5f57]">
           <span className="tabular-nums font-medium text-[#2c2623]">
-            {items.length} {items.length === 1 ? 'modelo salvo' : 'modelos salvos'}
+            {items.length} {items.length === 1 ? 'modelo disponível' : 'modelos disponíveis'}
           </span>
           <span aria-hidden="true">·</span>
-          <span>Deslize no celular ou use as setas</span>
+          <span>Deslize para navegar ou escolha seu favorito</span>
         </div>
       </div>
 
-      {/* Estrutura em 2 colunas: Palco do Carrossel (7 col) + Painel Cadastro/Edição (5 col) */}
+      {/* Estrutura em 2 colunas: Palco do Carrossel (7 col) + Destaque Comercial ou Painel Admin (5 col) */}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* COLUNA ESQUERDA: Carrossel com deslize, setas, indicadores e miniaturas */}
         <div className="lg:col-span-7">
@@ -399,13 +407,13 @@ export function CarouselStudio({
             <div className="space-y-4">
               {/* Moldura principal 4:3 */}
               <div
-                onDragOver={handleStageDragOver}
-                onDragLeave={handleStageDragLeave}
-                onDrop={handleStageDrop}
+                onDragOver={isAdmin ? handleStageDragOver : undefined}
+                onDragLeave={isAdmin ? handleStageDragLeave : undefined}
+                onDrop={isAdmin ? handleStageDrop : undefined}
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
                 className={`relative touch-pan-y overflow-hidden rounded-xl border bg-[#f2ece4] transition-colors duration-150 ${
-                  isDraggingOverStage
+                  isAdmin && isDraggingOverStage
                     ? 'border-[#a66a3e] ring-2 ring-[#a66a3e]/30'
                     : 'border-[#e2d8cb]'
                 }`}
@@ -526,14 +534,16 @@ export function CarouselStudio({
               {/* Faixa de miniaturas */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs text-[#6b5f57]">
-                  <span>Miniaturas salvas no IndexedDB</span>
-                  <button
-                    type="button"
-                    onClick={() => batchInputRef.current?.click()}
-                    className="cursor-pointer font-medium text-[#a66a3e] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
-                  >
-                    + Enviar várias fotos de uma vez
-                  </button>
+                  <span>{isAdmin ? 'Miniaturas do catálogo' : 'Destaques da coleção'}</span>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => batchInputRef.current?.click()}
+                      className="cursor-pointer font-medium text-[#a66a3e] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
+                    >
+                      + Enviar várias fotos de uma vez
+                    </button>
+                  )}
                 </div>
 
                 <div className="flex gap-3 overflow-x-auto pb-2">
@@ -545,7 +555,7 @@ export function CarouselStudio({
                         type="button"
                         onClick={() => {
                           onSelectIndex(idx);
-                          onChangePanelMode('edit');
+                          if (isAdmin) onChangePanelMode('edit');
                         }}
                         aria-label={`Selecionar ${item.name || `slide ${idx + 1}`}`}
                         className={`block h-18 w-24 shrink-0 cursor-pointer overflow-hidden rounded-lg border bg-[#f2ece4] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e] ${
@@ -566,13 +576,13 @@ export function CarouselStudio({
               </div>
             </div>
           ) : (
-            /* Estado vazio acolhedor convidando a cadastrar o primeiro modelo */
+            /* Estado vazio — comercial para clientes ou instrutivo no modo admin */
             <div
-              onDragOver={handleStageDragOver}
-              onDragLeave={handleStageDragLeave}
-              onDrop={handleStageDrop}
+              onDragOver={isAdmin ? handleStageDragOver : undefined}
+              onDragLeave={isAdmin ? handleStageDragLeave : undefined}
+              onDrop={isAdmin ? handleStageDrop : undefined}
               className={`flex aspect-[4/3] w-full flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition-colors duration-150 ${
-                isDraggingOverStage
+                isAdmin && isDraggingOverStage
                   ? 'border-[#a66a3e] bg-[#f5ebe1]'
                   : 'border-[#d8cbba] bg-[#f2ece4]/60'
               }`}
@@ -581,85 +591,174 @@ export function CarouselStudio({
                 <ImagePlus className="h-7 w-7" aria-hidden="true" />
               </div>
               <h2 className="font-display text-2xl font-semibold text-[#2c2623]">
-                Cadastre o primeiro modelo da Marygey Calçados
+                {isAdmin
+                  ? 'Cadastre o primeiro modelo da Marygey Calçados'
+                  : 'Nova coleção chegando em breve'}
               </h2>
               <p className="mt-2 max-w-md text-sm leading-relaxed text-[#6b5f57]">
-                Use o formulário ao lado para enviar a foto da sua rasteirinha ou papete, ou
-                arraste várias fotos para cá. Tudo fica salvo automaticamente no navegador.
+                {isAdmin
+                  ? 'Use o formulário ao lado para enviar a foto da sua rasteirinha ou papete, ou arraste várias fotos para cá.'
+                  : 'Estamos preparando novos modelos de rasteirinhas e papetes. Acompanhe o @marygeycalcados ou fale com nossa equipe pelo WhatsApp.'}
               </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChangePanelMode('create');
-                    newPhotoInputRef.current?.click();
-                  }}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg bg-[#a66a3e] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#8c5630] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Adicionar primeiro modelo</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onRestoreExamples}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#d6c9b8] bg-white px-4 py-2.5 text-sm font-medium text-[#2c2623] transition-colors hover:bg-[#f2ece4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
-                >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  <span>Carregar exemplos editáveis</span>
-                </button>
-              </div>
+              {isAdmin && (
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChangePanelMode('create');
+                      newPhotoInputRef.current?.click();
+                    }}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg bg-[#a66a3e] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#8c5630] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <span>Adicionar primeiro modelo</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onRestoreExamples}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#d6c9b8] bg-white px-4 py-2.5 text-sm font-medium text-[#2c2623] transition-colors hover:bg-[#f2ece4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
+                  >
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    <span>Carregar exemplos editáveis</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
 
-        {/* COLUNA DIREITA: Alternância clara entre "+ Adicionar Novo Modelo" e "Editar Modelo Atual" */}
+        {/* COLUNA DIREITA: Card de compra comercial (público) OU Painel Admin (?admin=1) */}
         <div className="space-y-4 lg:col-span-5">
-          {/* Seletor de modo do painel */}
-          <div
-            role="tablist"
-            aria-label="Modo do painel de gerenciamento"
-            className="grid grid-cols-2 gap-1 rounded-xl border border-[#e2d8cb] bg-[#f2ece4] p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={panelMode === 'create'}
-              onClick={() => onChangePanelMode('create')}
-              className={`inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e] ${
-                panelMode === 'create'
-                  ? 'bg-[#a66a3e] text-white shadow-xs'
-                  : 'text-[#2c2623] hover:bg-white/60'
-              }`}
-            >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Adicionar Novo Modelo</span>
-            </button>
+          {!isAdmin ? (
+            activeItem ? (
+              <div className="rounded-xl border border-[#e2d8cb] bg-white p-6 sm:p-7">
+                <p className="text-xs font-medium uppercase tracking-wider text-[#a66a3e]">
+                  {activeItem.category} em destaque
+                </p>
+                <h2 className="font-display mt-1.5 text-2xl font-semibold leading-tight text-[#2c2623]">
+                  {activeItem.name.trim() || 'Modelo exclusivo'}
+                </h2>
+                <p className="tabular-nums mt-3 text-2xl font-semibold text-[#2c2623]">
+                  {formatPriceBRL(activeItem.price)}
+                </p>
+                <p className="mt-1 text-xs text-[#6b5f57]">
+                  Pix · Cartão de Crédito · Cartão de Débito
+                </p>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={panelMode === 'edit'}
-              disabled={!activeItem}
-              onClick={() => onChangePanelMode('edit')}
-              className={`inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e] ${
-                panelMode === 'edit'
-                  ? 'bg-white text-[#2c2623] shadow-xs'
-                  : 'text-[#6b5f57] hover:text-[#2c2623]'
-              }`}
-            >
-              <PencilLine className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Editar Slide Atual</span>
-            </button>
-          </div>
+                <div className="mt-5 space-y-3 border-t border-[#efe7dc] pt-5 text-sm">
+                  {activeItem.colors.trim() && (
+                    <div>
+                      <span className="text-xs font-medium text-[#6b5f57]">Cores disponíveis</span>
+                      <p className="mt-0.5 text-[#2c2623]">{activeItem.colors}</p>
+                    </div>
+                  )}
 
-          {uploadError && (
-            <p
-              role="alert"
-              className="rounded-lg border border-[#d8a48f] bg-[#fdf3ef] px-3.5 py-2.5 text-xs font-medium text-[#8a3a1e]"
-            >
-              {uploadError}
-            </p>
-          )}
+                  {activeItem.sizes.trim() && (
+                    <div>
+                      <span className="text-xs font-medium text-[#6b5f57]">Numerações</span>
+                      <p className="tabular-nums mt-0.5 text-[#2c2623]">{activeItem.sizes}</p>
+                    </div>
+                  )}
+
+                  {activeItem.notes.trim() && (
+                    <div>
+                      <span className="text-xs font-medium text-[#6b5f57]">Sobre este modelo</span>
+                      <p className="mt-0.5 leading-relaxed text-[#6b5f57]">
+                        {activeItem.notes}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-6 flex flex-col gap-2.5 border-t border-[#efe7dc] pt-5">
+                  <a
+                    href={buildWhatsAppOrderUrl(activeItem)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#256d49] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1e5a3c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#256d49]"
+                  >
+                    <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Pedir pelo WhatsApp</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => onQuickView(activeItem)}
+                    className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#d9cdbf] bg-[#faf8f5] px-4 py-2 text-xs font-medium text-[#2c2623] transition-colors hover:bg-[#f2ece4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
+                  >
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                    <span>Escolher cor, numeração e pagamento</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-[#e2d8cb] bg-white p-6">
+                <h2 className="font-display text-xl font-semibold text-[#2c2623]">
+                  Atendimento Marygey Calçados
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#6b5f57]">
+                  Fale diretamente com nossa equipe pelo WhatsApp para consultar modelos,
+                  tamanhos e encomendas personalizadas.
+                </p>
+                <a
+                  href="https://wa.me/5521993385119"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#256d49] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1e5a3c]"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Conversar no WhatsApp</span>
+                </a>
+              </div>
+            )
+          ) : (
+            <>
+              {/* Seletor de modo do painel administrativo (?admin=1) */}
+              <div
+                role="tablist"
+                aria-label="Modo do painel de gerenciamento"
+                className="grid grid-cols-2 gap-1 rounded-xl border border-[#e2d8cb] bg-[#f2ece4] p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={panelMode === 'create'}
+                  onClick={() => onChangePanelMode('create')}
+                  className={`inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e] ${
+                    panelMode === 'create'
+                      ? 'bg-[#a66a3e] text-white shadow-xs'
+                      : 'text-[#2c2623] hover:bg-white/60'
+                  }`}
+                >
+                  <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Adicionar Novo Modelo</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={panelMode === 'edit'}
+                  disabled={!activeItem}
+                  onClick={() => onChangePanelMode('edit')}
+                  className={`inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e] ${
+                    panelMode === 'edit'
+                      ? 'bg-white text-[#2c2623] shadow-xs'
+                      : 'text-[#6b5f57] hover:text-[#2c2623]'
+                  }`}
+                >
+                  <PencilLine className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Editar Slide Atual</span>
+                </button>
+              </div>
+
+              {uploadError && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-[#d8a48f] bg-[#fdf3ef] px-3.5 py-2.5 text-xs font-medium text-[#8a3a1e]"
+                >
+                  {uploadError}
+                </p>
+              )}
 
           {/* MODO 1: + ADICIONAR NOVO MODELO */}
           {panelMode === 'create' ? (
@@ -1049,6 +1148,8 @@ export function CarouselStudio({
               Nenhum modelo selecionado. Clique em <strong>Adicionar Novo Modelo</strong> acima
               para cadastrar uma rasteirinha ou papete.
             </div>
+          )}
+            </>
           )}
         </div>
       </div>

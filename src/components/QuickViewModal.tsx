@@ -11,6 +11,7 @@ import { SandalImage } from './SandalImage';
 
 interface QuickViewModalProps {
   item: SandalItem | null;
+  isAdmin: boolean;
   onClose: () => void;
   onEditInCarousel: (itemId: string) => void;
   onRemoveItem: (itemId: string) => void;
@@ -18,10 +19,12 @@ interface QuickViewModalProps {
 
 /**
  * Modal de visualização ampliada ao clicar em um modelo da vitrine.
- * Permite selecionar cor, numeração e forma de pagamento antes de pedir no WhatsApp.
+ * Na loja pública exibe somente seleção de pedido e WhatsApp;
+ * no modo ?admin=1 exibe também editar e excluir.
  */
 export function QuickViewModal({
   item,
+  isAdmin,
   onClose,
   onEditInCarousel,
   onRemoveItem,
@@ -101,7 +104,7 @@ export function QuickViewModal({
                 id="quick-view-title"
                 className="font-display mt-1.5 text-2xl font-semibold leading-tight text-[#2c2623]"
               >
-                {item.name.trim() || 'Modelo sem nome'}
+                {item.name.trim() || 'Modelo exclusivo'}
               </h3>
               <p className="tabular-nums mt-2 text-xl font-semibold text-[#2c2623]">
                 {formatPriceBRL(item.price)}
@@ -115,7 +118,7 @@ export function QuickViewModal({
               {/* Seleção de cor */}
               <div>
                 <p className="text-xs font-medium text-[#6b5f57]">
-                  {colorOptions.length > 1 ? 'Escolha a cor para o pedido' : 'Cores disponíveis'}
+                  {colorOptions.length > 1 ? 'Escolha a cor desejada' : 'Cores disponíveis'}
                 </p>
                 {colorOptions.length > 0 ? (
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -147,7 +150,7 @@ export function QuickViewModal({
               <div>
                 <p className="text-xs font-medium text-[#6b5f57]">
                   {sizeOptions.length > 1
-                    ? 'Escolha a numeração para o pedido'
+                    ? 'Escolha a numeração desejada'
                     : 'Numerações disponíveis'}
                 </p>
                 {sizeOptions.length > 0 ? (
@@ -214,12 +217,12 @@ export function QuickViewModal({
                 </div>
               </div>
 
-              <div>
-                <p className="text-xs font-medium text-[#6b5f57]">Descrição</p>
-                <p className="mt-0.5 leading-relaxed text-[#2c2623]">
-                  {item.notes.trim() || 'Nenhuma descrição cadastrada para este modelo.'}
-                </p>
-              </div>
+              {item.notes.trim() && (
+                <div>
+                  <p className="text-xs font-medium text-[#6b5f57]">Detalhes do modelo</p>
+                  <p className="mt-0.5 leading-relaxed text-[#2c2623]">{item.notes.trim()}</p>
+                </div>
+              )}
             </div>
           </div>
 
@@ -234,53 +237,55 @@ export function QuickViewModal({
               <span>Pedir pelo WhatsApp</span>
             </a>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => {
-                  onEditInCarousel(item.id);
-                  onClose();
-                }}
-                className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#d9cdbf] bg-white px-3.5 py-2 text-xs font-medium text-[#2c2623] transition-colors hover:bg-[#f2ece4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
-              >
-                <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Editar no carrossel</span>
-              </button>
-
-              {!confirmingDelete ? (
+            {isAdmin && (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button
                   type="button"
-                  onClick={() => setConfirmingDelete(true)}
-                  className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#e5c9bf] bg-[#fdf6f3] px-3.5 py-2 text-xs font-medium text-[#8a3a1e] transition-colors hover:bg-[#f9e8e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a3a1e]"
+                  onClick={() => {
+                    onEditInCarousel(item.id);
+                    onClose();
+                  }}
+                  className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#d9cdbf] bg-white px-3.5 py-2 text-xs font-medium text-[#2c2623] transition-colors hover:bg-[#f2ece4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a66a3e]"
                 >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Excluir modelo</span>
+                  <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Editar no carrossel</span>
                 </button>
-              ) : (
-                <div className="flex items-center justify-between gap-1.5 rounded-lg border border-[#d8a48f] bg-[#fdf3ef] px-2.5 py-1">
-                  <span className="text-xs font-medium text-[#8a3a1e]">Excluir?</span>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onRemoveItem(item.id);
-                        onClose();
-                      }}
-                      className="min-h-[30px] cursor-pointer rounded-md bg-[#8a3a1e] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#702d15]"
-                    >
-                      Sim
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmingDelete(false)}
-                      className="min-h-[30px] cursor-pointer rounded-md bg-white px-2.5 py-1 text-xs font-medium text-[#2c2623] hover:bg-[#f2ece4]"
-                    >
-                      Não
-                    </button>
+
+                {!confirmingDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingDelete(true)}
+                    className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#e5c9bf] bg-[#fdf6f3] px-3.5 py-2 text-xs font-medium text-[#8a3a1e] transition-colors hover:bg-[#f9e8e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a3a1e]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Excluir modelo</span>
+                  </button>
+                ) : (
+                  <div className="flex items-center justify-between gap-1.5 rounded-lg border border-[#d8a48f] bg-[#fdf3ef] px-2.5 py-1">
+                    <span className="text-xs font-medium text-[#8a3a1e]">Excluir?</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onRemoveItem(item.id);
+                          onClose();
+                        }}
+                        className="min-h-[30px] cursor-pointer rounded-md bg-[#8a3a1e] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#702d15]"
+                      >
+                        Sim
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmingDelete(false)}
+                        className="min-h-[30px] cursor-pointer rounded-md bg-white px-2.5 py-1 text-xs font-medium text-[#2c2623] hover:bg-[#f2ece4]"
+                      >
+                        Não
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
