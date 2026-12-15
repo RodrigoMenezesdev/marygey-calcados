@@ -22,11 +22,13 @@ export interface SandalItem {
   sizes: string;
   /** Descrição ou observações adicionais do modelo */
   notes: string;
+  /** Link de pagamento do Mercado Pago (ex.: "https://mpago.li/...") */
+  paymentUrl?: string;
   /** URL exibida em tela (ObjectURL gerado do Blob salvo ou caminho de exemplo) */
   imageUrl: string;
   /**
-   * Arquivo binário otimizado salvo diretamente no IndexedDB.
-   * Mantém a imagem permanente mesmo após fechar o navegador ou atualizar (F5).
+- Arquivo binário otimizado salvo diretamente no IndexedDB.
+- Mantém a imagem permanente mesmo após fechar o navegador ou atualizar (F5).
    */
   imageBlob?: Blob;
   /** Nome original do arquivo enviado do dispositivo */

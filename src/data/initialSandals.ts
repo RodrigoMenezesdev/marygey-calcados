@@ -30,9 +30,10 @@ export const INITIAL_SANDALS: SandalItem[] = [
     category: 'Rasteirinha',
     price: '39,90',
     colors: 'Caramelo, Pedrarias coloridas',
-    sizes: '34, 35, 36, 37, 38, 39, 40',
+    sizes: '34, 35, 36, 37, 38, 39',
     notes: 'Tiras finas com aplicação de pedrarias coloridas e amarração no tornozelo.',
     imageUrl: sandalCarameloPedrarias,
+    paymentUrl: 'https://mpago.li/15fsHQF',
     sortOrder: 0,
     isExample: true,
     updatedAt: '2026-12-15T12:00:00.000Z',
@@ -46,6 +47,7 @@ export const INITIAL_SANDALS: SandalItem[] = [
     sizes: '34, 35, 36, 37, 38, 39',
     notes: 'Palmilha metalizada dourada com tira superior em brilho bronze e calce prático.',
     imageUrl: sandalDouradaBronze,
+    paymentUrl: 'https://mpago.li/2Ztikxx',
     sortOrder: 1,
     isExample: true,
     updatedAt: '2026-12-15T12:00:00.000Z',
@@ -56,9 +58,10 @@ export const INITIAL_SANDALS: SandalItem[] = [
     category: 'Rasteirinha',
     price: '39,90',
     colors: 'Branco, Dourado',
-    sizes: '35, 36, 37, 38, 39, 40',
+    sizes: '35, 36, 37, 38, 39',
     notes: 'Tira trançada branca com detalhe metálico dourado e visual leve para o dia a dia.',
     imageUrl: sandalBrancaDourado,
+    paymentUrl: 'https://mpago.li/2sSc4Tb',
     sortOrder: 2,
     isExample: true,
     updatedAt: '2026-12-15T12:00:00.000Z',
@@ -69,9 +72,10 @@ export const INITIAL_SANDALS: SandalItem[] = [
     category: 'Rasteirinha',
     price: '39,90',
     colors: 'Bege, Dourado',
-    sizes: '34, 35, 36, 37, 38, 39, 40',
+    sizes: '34, 35, 36, 37, 38, 39',
     notes: 'Tiras cruzadas com brilho sutil e detalhe metálico dourado no encaixe do dedo.',
     imageUrl: sandalBegeBrilho,
+    paymentUrl: 'https://mpago.li/1SMb4np',
     sortOrder: 3,
     isExample: true,
     updatedAt: '2026-12-15T12:00:00.000Z',
@@ -82,9 +86,10 @@ export const INITIAL_SANDALS: SandalItem[] = [
     category: 'Rasteirinha',
     price: '39,90',
     colors: 'Caramelo, Pedrarias coloridas',
-    sizes: '34, 35, 36, 37, 38, 39, 40',
+    sizes: '34, 35, 36, 37, 38, 39',
     notes: 'Modelo de dedo com tira única cravejada de pedrarias coloridas e palmilha macia.',
     imageUrl: sandalDedoPedrarias,
+    paymentUrl: 'https://mpago.li/2Ztikxx',
     sortOrder: 4,
     isExample: true,
     updatedAt: '2026-12-15T12:30:00.000Z',
@@ -97,8 +102,8 @@ export const EXAMPLE_IMAGE_BY_ID = new Map(
 );
 
 /**
- * Formata valores digitados (ex.: "139,9", "139.90", "R$ 139,90")
- * para o padrão brasileiro "R$ 139,90".
+- Formata valores digitados (ex.: "139,9", "139.90", "R$ 139,90")
+- para o padrão brasileiro "R$ 139,90".
  */
 export function formatPriceBRL(rawPrice: string): string {
   const trimmed = rawPrice.trim();
@@ -182,8 +187,8 @@ export function isValidImageFile(file: File): boolean {
 }
 
 /**
- * Otimiza a foto enviada pelo usuário e retorna o Blob binário para salvar
- * no IndexedDB + uma ObjectURL imediata para exibição instantânea na tela.
+- Otimiza a foto enviada pelo usuário e retorna o Blob binário para salvar
+- no IndexedDB + uma ObjectURL imediata para exibição instantânea na tela.
  */
 export function optimizeImageFileToBlob(
   file: File
@@ -207,7 +212,6 @@ export function optimizeImageFileToBlob(
         const targetWidth = Math.max(1, Math.round(width * scale));
         const targetHeight = Math.max(1, Math.round(height * scale));
 
-        // Se a foto já for compacta e estiver dentro do tamanho ideal, guarda o arquivo direto
         if (scale === 1 && file.size <= 900_000) {
           resolve({ blob: file, previewUrl: tempObjectUrl });
           return;
@@ -248,7 +252,6 @@ export function optimizeImageFileToBlob(
     };
 
     img.onerror = () => {
-      // Mesmo se o canvas não decodificar, preserva o arquivo original no IndexedDB
       resolve({ blob: file, previewUrl: tempObjectUrl });
     };
 
