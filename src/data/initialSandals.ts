@@ -1,7 +1,8 @@
-import sandalPapeteAreia from '../assets/images/sandal_papete_areia_1797028274271.jpg';
-import sandalPapeteMarrom from '../assets/images/sandal_papete_marrom_1797028274500.jpg';
-import sandalRasteirinhaCaramelo from '../assets/images/sandal_rasteirinha_caramelo_1797028273625.jpg';
-import sandalRasteirinhaTrancada from '../assets/images/sandal_rasteirinha_trancada_1797028274943.jpg';
+import sandalBegeBrilho from '../assets/images/rasteirinha-bege-brilho-detalhe-dedo.jpeg';
+import sandalBrancaDourado from '../assets/images/rasteirinha-branca-detalhe-dourado.jpeg';
+import sandalCarameloPedrarias from '../assets/images/rasteirinha-caramelo-pedrarias-coloridas.jpeg';
+import sandalDedoPedrarias from '../assets/images/rasteirinha-dedo-pedrarias-coloridas.jpeg';
+import sandalDouradaBronze from '../assets/images/rasteirinha-dourada-brilho-bronze.jpeg';
 import { PaymentMethod, SandalItem } from '../types/sandal';
 
 /* ==========================================================================
@@ -24,56 +25,69 @@ export const WHATSAPP_PHONE = '5521993385119';
 
 export const INITIAL_SANDALS: SandalItem[] = [
   {
-    id: 'exemplo-rasteirinha-solare',
-    name: 'Rasteirinha Solare Caramelo',
+    id: 'exemplo-rasteirinha-caramelo-pedrarias',
+    name: 'Rasteirinha Caramelo Pedrarias Coloridas',
     category: 'Rasteirinha',
-    price: '129,90',
-    colors: 'Caramelo, Areia',
+    price: '39,90',
+    colors: 'Caramelo, Pedrarias coloridas',
     sizes: '34, 35, 36, 37, 38, 39, 40',
-    notes: 'Couro macio com tiras torcidas delicadas e solado leve para uso diário.',
-    imageUrl: sandalRasteirinhaCaramelo,
+    notes: 'Tiras finas com aplicação de pedrarias coloridas e amarração no tornozelo.',
+    imageUrl: sandalCarameloPedrarias,
     sortOrder: 0,
     isExample: true,
-    updatedAt: '2026-12-11T12:00:00.000Z',
+    updatedAt: '2026-12-15T12:00:00.000Z',
   },
   {
-    id: 'exemplo-papete-duna',
-    name: 'Papete Duna Fivela Dupla',
-    category: 'Papete',
-    price: '169,90',
-    colors: 'Areia, Bege claro',
+    id: 'exemplo-rasteirinha-dourada-bronze',
+    name: 'Rasteirinha Dourada Brilho Bronze',
+    category: 'Rasteirinha',
+    price: '39,90',
+    colors: 'Dourado, Bronze',
     sizes: '34, 35, 36, 37, 38, 39',
-    notes: 'Camurça toque suave com palmilha anatômica acolchoada e fivelas douradas escovadas.',
-    imageUrl: sandalPapeteAreia,
+    notes: 'Palmilha metalizada dourada com tira superior em brilho bronze e calce prático.',
+    imageUrl: sandalDouradaBronze,
     sortOrder: 1,
     isExample: true,
-    updatedAt: '2026-12-11T12:00:00.000Z',
+    updatedAt: '2026-12-15T12:00:00.000Z',
   },
   {
-    id: 'exemplo-rasteirinha-brisa',
-    name: 'Rasteirinha Brisa Trançada',
+    id: 'exemplo-rasteirinha-branca-dourado',
+    name: 'Rasteirinha Branca Detalhe Dourado',
     category: 'Rasteirinha',
-    price: '145,00',
-    colors: 'Off-white, Canela',
+    price: '39,90',
+    colors: 'Branco, Dourado',
     sizes: '35, 36, 37, 38, 39, 40',
-    notes: 'Bico quadrado elegante com tiras trançadas bicolores e fecho ajustável no tornozelo.',
-    imageUrl: sandalRasteirinhaTrancada,
+    notes: 'Tira trançada branca com detalhe metálico dourado e visual leve para o dia a dia.',
+    imageUrl: sandalBrancaDourado,
     sortOrder: 2,
     isExample: true,
-    updatedAt: '2026-12-11T12:00:00.000Z',
+    updatedAt: '2026-12-15T12:00:00.000Z',
   },
   {
-    id: 'exemplo-papete-cacau',
-    name: 'Papete Cacau Anatômica',
-    category: 'Papete',
-    price: '179,90',
-    colors: 'Marrom café, Caramelo escuro',
+    id: 'exemplo-rasteirinha-bege-brilho',
+    name: 'Rasteirinha Bege Brilho Detalhe Dedo',
+    category: 'Rasteirinha',
+    price: '39,90',
+    colors: 'Bege, Dourado',
     sizes: '34, 35, 36, 37, 38, 39, 40',
-    notes: 'Couro liso com pesponto artesanal, calce firme e solado flexível para uso prolongado.',
-    imageUrl: sandalPapeteMarrom,
+    notes: 'Tiras cruzadas com brilho sutil e detalhe metálico dourado no encaixe do dedo.',
+    imageUrl: sandalBegeBrilho,
     sortOrder: 3,
     isExample: true,
-    updatedAt: '2026-12-11T12:00:00.000Z',
+    updatedAt: '2026-12-15T12:00:00.000Z',
+  },
+  {
+    id: 'exemplo-rasteirinha-dedo-pedrarias',
+    name: 'Rasteirinha Caramelo Tira Pedrarias Coloridas',
+    category: 'Rasteirinha',
+    price: '39,90',
+    colors: 'Caramelo, Pedrarias coloridas',
+    sizes: '34, 35, 36, 37, 38, 39, 40',
+    notes: 'Modelo de dedo com tira única cravejada de pedrarias coloridas e palmilha macia.',
+    imageUrl: sandalDedoPedrarias,
+    sortOrder: 4,
+    isExample: true,
+    updatedAt: '2026-12-15T12:30:00.000Z',
   },
 ];
 
