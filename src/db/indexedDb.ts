@@ -25,6 +25,7 @@ interface StoredSandalRecord {
   colors: string;
   sizes: string;
   notes: string;
+  paymentUrl?: string;
   /** Caminho de fallback/exemplo ou Data URL quando não houver Blob */
   imageSrc: string;
   /** Imagem local armazenada como Blob binário permanente */
@@ -80,6 +81,7 @@ function recordToSandalItem(record: StoredSandalRecord): SandalItem {
     colors: record.colors ?? '',
     sizes: record.sizes ?? '',
     notes: record.notes ?? '',
+    paymentUrl: record.paymentUrl ?? '',
     imageUrl: displayUrl,
     imageBlob: record.imageBlob,
     fileName: record.fileName,
@@ -99,6 +101,7 @@ function sandalItemToRecord(item: SandalItem, index: number): StoredSandalRecord
     colors: item.colors,
     sizes: item.sizes,
     notes: item.notes,
+    paymentUrl: item.paymentUrl?.trim() || '',
     // Evita gravar blob:// temporário; o arquivo real vai no campo imageBlob
     imageSrc: item.imageUrl.startsWith('blob:') ? '' : item.imageUrl,
     imageBlob: item.imageBlob,
